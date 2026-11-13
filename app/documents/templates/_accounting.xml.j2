@@ -1,0 +1,72 @@
+<cac:{{ node }}>
+    <cbc:AdditionalAccountID>{{ party.company.type_organization.code }}</cbc:AdditionalAccountID>
+    <cac:Party>
+        {% if party.company.type_organization.code == "2" %}
+        <cac:PartyIdentification>
+            <cbc:ID schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)" schemeID="{{ party.company.dv or '' }}" schemeName="{{ party.company.type_document_identification.code }}">{{ party.company.identification_number }}</cbc:ID>
+        </cac:PartyIdentification>
+        {% endif %}
+        <cac:PartyName>
+            <cbc:Name>{{ party.name }}</cbc:Name>
+        </cac:PartyName>
+        {% if supplier %}
+        <cac:PhysicalLocation>
+            <cac:Address>
+                <cbc:ID>{{ party.company.municipality.code }}</cbc:ID>
+                <cbc:CityName>{{ party.company.municipality.name }}</cbc:CityName>
+                <cbc:CountrySubentity>{{ party.company.municipality.department.name }}</cbc:CountrySubentity>
+                <cbc:CountrySubentityCode>{{ party.company.municipality.department.code }}</cbc:CountrySubentityCode>
+                <cac:AddressLine>
+                    <cbc:Line>{{ party.company.address }}</cbc:Line>
+                </cac:AddressLine>
+                <cac:Country>
+                    <cbc:IdentificationCode>{{ party.company.country.code }}</cbc:IdentificationCode>
+                    <cbc:Name languageID="{{ party.company.language.code }}">{{ party.company.country.name }}</cbc:Name>
+                </cac:Country>
+            </cac:Address>
+        </cac:PhysicalLocation>
+        {% endif %}
+        <cac:PartyTaxScheme>
+            <cbc:RegistrationName>{{ party.name }}</cbc:RegistrationName>
+            <cbc:CompanyID schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)" schemeID="{{ party.company.dv or '' }}" schemeName="{{ party.company.type_document_identification.code }}">{{ party.company.identification_number }}</cbc:CompanyID>
+            {# Anexo 1.9: responsabilidades fiscales separadas por ";"; @listName ya no lleva el régimen #}
+            <cbc:TaxLevelCode>{{ party.tax_level_code }}</cbc:TaxLevelCode>
+            <cac:RegistrationAddress>
+                <cbc:ID>{{ party.company.municipality.code }}</cbc:ID>
+                <cbc:CityName>{{ party.company.municipality.name }}</cbc:CityName>
+                <cbc:CountrySubentity>{{ party.company.municipality.department.name }}</cbc:CountrySubentity>
+                <cbc:CountrySubentityCode>{{ party.company.municipality.department.code }}</cbc:CountrySubentityCode>
+                <cac:AddressLine>
+                    <cbc:Line>{{ party.company.address }}</cbc:Line>
+                </cac:AddressLine>
+                <cac:Country>
+                    <cbc:IdentificationCode>{{ party.company.country.code }}</cbc:IdentificationCode>
+                    <cbc:Name languageID="{{ party.company.language.code }}">{{ party.company.country.name }}</cbc:Name>
+                </cac:Country>
+            </cac:RegistrationAddress>
+            <cac:TaxScheme>
+                <cbc:ID>{{ party.tax_scheme.code }}</cbc:ID>
+                <cbc:Name>{{ party.tax_scheme.name }}</cbc:Name>
+            </cac:TaxScheme>
+        </cac:PartyTaxScheme>
+        <cac:PartyLegalEntity>
+            <cbc:RegistrationName>{{ party.name }}</cbc:RegistrationName>
+            <cbc:CompanyID schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)" schemeID="{{ party.company.dv or '' }}" schemeName="{{ party.company.type_document_identification.code }}">{{ party.company.identification_number }}</cbc:CompanyID>
+            {% set corporate_id = resolution.prefix if supplier else none %}
+            {% if corporate_id or party.company.merchant_registration %}
+            <cac:CorporateRegistrationScheme>
+                {% if corporate_id %}
+                <cbc:ID>{{ corporate_id }}</cbc:ID>
+                {% endif %}
+                {% if party.company.merchant_registration %}
+                <cbc:Name>{{ party.company.merchant_registration }}</cbc:Name>
+                {% endif %}
+            </cac:CorporateRegistrationScheme>
+            {% endif %}
+        </cac:PartyLegalEntity>
+        <cac:Contact>
+            <cbc:Telephone>{{ party.company.phone }}</cbc:Telephone>
+            <cbc:ElectronicMail>{{ party.email }}</cbc:ElectronicMail>
+        </cac:Contact>
+    </cac:Party>
+</cac:{{ node }}>

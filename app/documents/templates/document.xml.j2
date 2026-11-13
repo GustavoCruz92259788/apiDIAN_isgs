@@ -1,0 +1,83 @@
+{%- import "_macros.xml.j2" as m -%}
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<{{ kind.root }}
+    xmlns="urn:oasis:names:specification:ubl:schema:xsd:{{ kind.root }}-2"
+    xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+    xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+    xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+    xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2"
+    xmlns:sts="dian:gov:co:facturaelectronica:Structures-2-1"
+    xmlns:xades="http://uri.etsi.org/01903/v1.3.2#"
+    xmlns:xades141="http://uri.etsi.org/01903/v1.4.1#"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="urn:oasis:names:specification:ubl:schema:xsd:{{ kind.root }}-2     http://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/maindoc/UBL-{{ kind.root }}-2.1.xsd">
+    {% include "_ubl_extensions.xml.j2" %}
+    <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+    <cbc:CustomizationID>{{ customization_id }}</cbc:CustomizationID>
+    <cbc:ProfileID>{{ kind.profile_id }}</cbc:ProfileID>
+    <cbc:ProfileExecutionID>{{ company.type_environment.code }}</cbc:ProfileExecutionID>
+    <cbc:ID>{{ next_consecutive }}</cbc:ID>
+    <cbc:UUID schemeID="{{ company.type_environment.code }}" schemeName="{{ type_document.cufe_algorithm }}"/>
+    <cbc:IssueDate>{{ date }}</cbc:IssueDate>
+    <cbc:IssueTime>{{ time }}-05:00</cbc:IssueTime>
+    {% if due_date %}
+    <cbc:DueDate>{{ due_date }}</cbc:DueDate>
+    {% endif %}
+    {% if kind.type_code_tag %}
+    <cbc:{{ kind.type_code_tag }}>{{ type_document.code }}</cbc:{{ kind.type_code_tag }}>
+    {% endif %}
+    {% for note in notes %}
+    <cbc:Note>{{ note }}</cbc:Note>
+    {% endfor %}
+    <cbc:DocumentCurrencyCode>{{ currency }}</cbc:DocumentCurrencyCode>
+    <cbc:LineCountNumeric>{{ lines | length }}</cbc:LineCountNumeric>
+    {% if invoice_period %}
+    <cac:InvoicePeriod>
+        <cbc:StartDate>{{ invoice_period.start_date }}</cbc:StartDate>
+        {% if invoice_period.start_time %}
+        <cbc:StartTime>{{ invoice_period.start_time }}-05:00</cbc:StartTime>
+        {% endif %}
+        <cbc:EndDate>{{ invoice_period.end_date }}</cbc:EndDate>
+        {% if invoice_period.end_time %}
+        <cbc:EndTime>{{ invoice_period.end_time }}-05:00</cbc:EndTime>
+        {% endif %}
+    </cac:InvoicePeriod>
+    {% endif %}
+    {% if discrepancy_response %}
+    <cac:DiscrepancyResponse>
+        {% if discrepancy_response.reference_id %}
+        <cbc:ReferenceID>{{ discrepancy_response.reference_id }}</cbc:ReferenceID>
+        {% endif %}
+        <cbc:ResponseCode>{{ discrepancy_response.code }}</cbc:ResponseCode>
+        <cbc:Description>{{ discrepancy_response.description }}</cbc:Description>
+    </cac:DiscrepancyResponse>
+    {% endif %}
+    {% if billing_reference %}
+    {{ m.billing_reference(billing_reference) }}
+    {% endif %}
+    {% with node="AccountingSupplierParty", party=supplier_party, supplier=true %}
+    {% include "_accounting.xml.j2" %}
+    {% endwith %}
+    {% with node="AccountingCustomerParty", party=customer_party, supplier=false %}
+    {% include "_accounting.xml.j2" %}
+    {% endwith %}
+    {# Orden UBL 2.1: Invoice = PaymentMeans, PrepaidPayment, AllowanceCharge; DebitNote = PrepaidPayment,
+       AllowanceCharge, PaymentMeans; CreditNote = PaymentMeans, AllowanceCharge (sin PrepaidPayment). #}
+    {% set prepaid = health.prepaid_payments if health else [] %}
+    {% if kind.root == "DebitNote" %}
+    {{ m.prepaid_payments(prepaid, currency) }}
+    {{ m.allowance_charges(allowance_charges, currency) }}
+    {% include "_payment.xml.j2" %}
+    {% else %}
+    {% include "_payment.xml.j2" %}
+    {% if kind.root == "Invoice" %}
+    {{ m.prepaid_payments(prepaid, currency) }}
+    {% endif %}
+    {{ m.allowance_charges(allowance_charges, currency) }}
+    {% endif %}
+    {{ m.tax_totals(tax_totals, currency) }}
+    {{ m.monetary_total(kind.totals_node, totals, currency) }}
+    {% for line in lines %}
+    {{ m.document_line(kind.line_tag, kind.quantity_tag, line, loop.index, currency, kind.line_allowance_first, kind.line_free_indicator) }}
+    {% endfor %}
+</{{ kind.root }}>

@@ -1,0 +1,9 @@
+# Fin de línea LF en todo el repositorio (los XML firmados y las plantillas no deben cambiar al clonar en Windows)
+* text=auto eol=lf
+
+# Ejemplos firmados: se guardan y se extraen byte a byte, sin conversión
+ejemplos/** -text
+
+*.pdf binary
+*.zip binary
+*.png binary

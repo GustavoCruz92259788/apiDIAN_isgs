@@ -1,0 +1,8 @@
+1	Factura electrónica de Venta	01	CUFE-SHA384	fv
+2	Factura electrónica de venta - exportación	02	CUFE-SHA384	fv
+3	Instrumento electrónico de transmisión - tipo 03	03	CUDE-SHA384	fv
+4	Nota Crédito	91	CUDE-SHA384	nc
+5	Nota Débito	92	CUDE-SHA384	nd
+6	ZIP			z
+7	Factura electrónica de Venta - tipo 04	04	CUFE-SHA384	fv
+8	Contenedor electrónico (AttachedDocument)			ad

@@ -1,0 +1,55 @@
+{
+  "type_document_id": 1,
+  "number": 990000201,
+  "date": "2026-11-13",
+  "time": "10:30:00",
+  "invoice_period": {"start_date": "2026-11-01", "start_time": "07:00:00", "end_date": "2026-11-12", "end_time": "18:00:00"},
+  "customer": {
+    "identification_number": "800999002",
+    "dv": "2",
+    "type_document_identification_id": 6,
+    "type_organization_id": 1,
+    "party_tax_scheme_id": 4,
+    "type_liability_ids": [5],
+    "municipality_id": 149,
+    "name": "EPS DEMOSTRACION SA",
+    "phone": "6017000000",
+    "address": "Carrera 7 # 71-21",
+    "email": "radicacion@eps-demostracion.example"
+  },
+  "payment_form": {"payment_form_id": 2, "payment_method_id": 47, "payment_due_date": "2026-12-13"},
+  "health": {
+    "operation_type": "SS-CUFE",
+    "provider_code": "1100199901",
+    "payment_modality": "04",
+    "coverage": "16",
+    "contract_number": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "prepaid_payments": [
+      {"concept": "01", "amount": "5000.00", "received_date": "2026-11-05"},
+      {"concept": "02", "amount": "3000.00", "received_date": "2026-11-08"}
+    ]
+  },
+  "legal_monetary_totals": {
+    "line_extension_amount": "100000.00",
+    "tax_exclusive_amount": "0.00",
+    "tax_inclusive_amount": "100000.00",
+    "allowance_total_amount": "0.00",
+    "charge_total_amount": "0.00",
+    "pre_paid_amount": "8000.00",
+    "payable_amount": "92000.00"
+  },
+  "invoice_lines": [
+    {
+      "unit_measure_id": 70,
+      "invoiced_quantity": "2",
+      "line_extension_amount": "100000.00",
+      "free_of_charge_indicator": false,
+      "notes": ["CUPS 890201 - Consulta de primera vez por medicina general"],
+      "description": "Consulta de primera vez por medicina general",
+      "code": "890201",
+      "type_item_identification_id": 4,
+      "price_amount": "50000.00",
+      "base_quantity": "1"
+    }
+  ]
+}

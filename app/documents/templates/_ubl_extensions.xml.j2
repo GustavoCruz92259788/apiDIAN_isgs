@@ -1,0 +1,71 @@
+<ext:UBLExtensions>
+    <ext:UBLExtension>
+        <ext:ExtensionContent>
+            <sts:DianExtensions>
+                {% if resolution.type_document_id == 1 and resolution.resolution %}
+                {% include "_invoice_control.xml.j2" %}
+                {% endif %}
+                <sts:InvoiceSource>
+                    <cbc:IdentificationCode listAgencyID="6" listAgencyName="United Nations Economic Commission for Europe" listSchemeURI="urn:oasis:names:specification:ubl:codelist:gc:CountryIdentificationCode-2.1">{{ company.country.code }}</cbc:IdentificationCode>
+                </sts:InvoiceSource>
+                <sts:SoftwareProvider>
+                    <sts:ProviderID schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)"{% if company.type_document_identification_id == 6 %} schemeID="{{ company.dv }}"{% endif %} schemeName="{{ company.type_document_identification.code }}">{{ company.identification_number }}</sts:ProviderID>
+                    <sts:SoftwareID schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)">{{ company.software.identifier }}</sts:SoftwareID>
+                </sts:SoftwareProvider>
+                <sts:SoftwareSecurityCode schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)"/>
+                <sts:AuthorizationProvider>
+                    <sts:AuthorizationProviderID schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)" schemeID="4" schemeName="31">800197268</sts:AuthorizationProviderID>
+                </sts:AuthorizationProvider>
+                <sts:QRCode>QRCode</sts:QRCode>
+            </sts:DianExtensions>
+        </ext:ExtensionContent>
+    </ext:UBLExtension>
+    {% if health %}
+    {# Extensión del sector salud: Documento Técnico 2 (Res. 948 de 2026), numeral 6. Va antes de la firma. #}
+    <ext:UBLExtension>
+        <ext:ExtensionContent>
+            <CustomTagGeneral>
+                <Name>Responsable</Name>
+                <Value>{{ health.responsible }}</Value>
+                <Name>Tipo, identificador:año del acto administrativo</Name>
+                <Value>{{ health.act }}</Value>
+                <Interoperabilidad>
+                    <Group schemeName="Sector Salud">
+                        <Collection schemeName="Usuario">
+                            <AdditionalInformation>
+                                <Name>CODIGO_PRESTADOR</Name>
+                                <Value>{{ health.provider_code }}</Value>
+                            </AdditionalInformation>
+                            <AdditionalInformation>
+                                <Name>MODALIDAD_PAGO</Name>
+                                <Value schemeID="{{ health.modality.code }}" schemeName="{{ health.modality.scheme }}">{{ health.modality.name }}</Value>
+                            </AdditionalInformation>
+                            <AdditionalInformation>
+                                <Name>COBERTURA_PLAN_BENEFICIOS</Name>
+                                <Value schemeID="{{ health.coverage.code }}" schemeName="{{ health.coverage.scheme }}">{{ health.coverage.name }}</Value>
+                            </AdditionalInformation>
+                            <AdditionalInformation>
+                                <Name>NUMERO_CONTRATO</Name>
+                                <Value>{{ health.contract_number or '' }}</Value>
+                            </AdditionalInformation>
+                            <AdditionalInformation>
+                                <Name>NUMERO_POLIZA</Name>
+                                <Value>{{ health.policy_number or '' }}</Value>
+                            </AdditionalInformation>
+                            {% if health.no_contract %}
+                            <AdditionalInformation>
+                                <Name>FACTURA_SIN_CONTRATO</Name>
+                                <Value schemeID="{{ health.no_contract.code }}" schemeName="{{ health.no_contract.scheme }}">{{ health.no_contract.name }}</Value>
+                            </AdditionalInformation>
+                            {% endif %}
+                        </Collection>
+                    </Group>
+                </Interoperabilidad>
+            </CustomTagGeneral>
+        </ext:ExtensionContent>
+    </ext:UBLExtension>
+    {% endif %}
+    <ext:UBLExtension>
+        <ext:ExtensionContent/>
+    </ext:UBLExtension>
+</ext:UBLExtensions>

@@ -1,0 +1,9 @@
+{# Anexo 1.9: PaymentMeans/ID = forma de pago (13.3.4.1), PaymentMeansCode = medio de pago (13.3.4.2).
+   PaymentDueDate es obligatorio a crédito (regla FAN04). cac:PaymentTerms no hace parte del anexo. #}
+<cac:PaymentMeans>
+    <cbc:ID>{{ payment_form.code }}</cbc:ID>
+    <cbc:PaymentMeansCode>{{ payment_form.payment_method_code }}</cbc:PaymentMeansCode>
+    {% if payment_form.payment_due_date %}
+    <cbc:PaymentDueDate>{{ payment_form.payment_due_date }}</cbc:PaymentDueDate>
+    {% endif %}
+</cac:PaymentMeans>

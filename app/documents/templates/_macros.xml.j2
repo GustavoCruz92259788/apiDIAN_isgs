@@ -1,0 +1,127 @@
+{% macro allowance_charges(items, currency) %}
+{% for ac in items %}
+<cac:AllowanceCharge>
+    <cbc:ID>{{ loop.index }}</cbc:ID>
+    <cbc:ChargeIndicator>{{ ac.charge_indicator }}</cbc:ChargeIndicator>
+    {% if ac.discount %}
+    <cbc:AllowanceChargeReasonCode>{{ ac.discount.code }}</cbc:AllowanceChargeReasonCode>
+    {% endif %}
+    <cbc:AllowanceChargeReason>{{ ac.allowance_charge_reason }}</cbc:AllowanceChargeReason>
+    <cbc:MultiplierFactorNumeric>{{ ac.multiplier_factor_numeric }}</cbc:MultiplierFactorNumeric>
+    <cbc:Amount currencyID="{{ currency }}">{{ ac.amount | nf(2) }}</cbc:Amount>
+    {% if ac.base_amount %}
+    <cbc:BaseAmount currencyID="{{ currency }}">{{ ac.base_amount | nf(2) }}</cbc:BaseAmount>
+    {% endif %}
+</cac:AllowanceCharge>
+{% endfor %}
+{% endmacro %}
+
+{% macro tax_totals(items, currency) %}
+{% for tt in items %}
+<cac:TaxTotal>
+    <cbc:TaxAmount currencyID="{{ currency }}">{{ tt.tax_amount | nf(2) }}</cbc:TaxAmount>
+    <cac:TaxSubtotal>
+        {# FAS05: obligatorio; en tributos de valor fijo por unidad es el número de unidades tributadas #}
+        <cbc:TaxableAmount currencyID="{{ currency }}">{{ tt.taxable_amount | nf(2) }}</cbc:TaxableAmount>
+        <cbc:TaxAmount currencyID="{{ currency }}">{{ tt.tax_amount | nf(2) }}</cbc:TaxAmount>
+        {% if tt.is_fixed_value %}
+        <cbc:BaseUnitMeasure unitCode="{{ tt.unit_measure.code }}">{{ tt.base_unit_measure | nf(6) }}</cbc:BaseUnitMeasure>
+        <cbc:PerUnitAmount currencyID="{{ currency }}">{{ tt.per_unit_amount | nf(2) }}</cbc:PerUnitAmount>
+        {% endif %}
+        <cac:TaxCategory>
+            {% if not tt.is_fixed_value %}
+            <cbc:Percent>{{ tt.percent | nf(2) }}</cbc:Percent>
+            {% endif %}
+            <cac:TaxScheme>
+                <cbc:ID>{{ tt.tax.code }}</cbc:ID>
+                <cbc:Name>{{ tt.tax.name }}</cbc:Name>
+            </cac:TaxScheme>
+        </cac:TaxCategory>
+    </cac:TaxSubtotal>
+</cac:TaxTotal>
+{% endfor %}
+{% endmacro %}
+
+{% macro monetary_total(node, totals, currency) %}
+<cac:{{ node }}>
+    <cbc:LineExtensionAmount currencyID="{{ currency }}">{{ totals.line_extension_amount | nf(2) }}</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="{{ currency }}">{{ totals.tax_exclusive_amount | nf(2) }}</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="{{ currency }}">{{ totals.tax_inclusive_amount | nf(2) }}</cbc:TaxInclusiveAmount>
+    {% if totals.allowance_total_amount %}
+    <cbc:AllowanceTotalAmount currencyID="{{ currency }}">{{ totals.allowance_total_amount | nf(2) }}</cbc:AllowanceTotalAmount>
+    {% endif %}
+    {% if totals.charge_total_amount %}
+    <cbc:ChargeTotalAmount currencyID="{{ currency }}">{{ totals.charge_total_amount | nf(2) }}</cbc:ChargeTotalAmount>
+    {% endif %}
+    {% if totals.pre_paid_amount is not none %}
+    {# El elemento UBL es PrepaidAmount (el PHP original escribía PrePaidAmount, que no existe en el XSD) #}
+    <cbc:PrepaidAmount currencyID="{{ currency }}">{{ totals.pre_paid_amount | nf(2) }}</cbc:PrepaidAmount>
+    {% endif %}
+    <cbc:PayableAmount currencyID="{{ currency }}">{{ totals.payable_amount | nf(2) }}</cbc:PayableAmount>
+</cac:{{ node }}>
+{% endmacro %}
+
+{% macro prepaid_payments(items, currency) %}
+{# Sector salud: un grupo por concepto de recaudo (tabla conceptoRecaudo) con IDs consecutivos desde 1 #}
+{% for p in items %}
+<cac:PrepaidPayment>
+    <cbc:ID schemeID="{{ p.concept }}">{{ p.id }}</cbc:ID>
+    <cbc:PaidAmount currencyID="{{ currency }}">{{ p.amount | nf(2) }}</cbc:PaidAmount>
+    <cbc:ReceivedDate>{{ p.received_date }}</cbc:ReceivedDate>
+</cac:PrepaidPayment>
+{% endfor %}
+{% endmacro %}
+
+{% macro billing_reference(ref) %}
+<cac:BillingReference>
+    <cac:InvoiceDocumentReference>
+        <cbc:ID>{{ ref.number }}</cbc:ID>
+        <cbc:UUID schemeName="{{ ref.scheme_name }}">{{ ref.uuid }}</cbc:UUID>
+        <cbc:IssueDate>{{ ref.issue_date }}</cbc:IssueDate>
+    </cac:InvoiceDocumentReference>
+</cac:BillingReference>
+{% endmacro %}
+
+{#
+  Línea de documento. tag: InvoiceLine | CreditNoteLine | DebitNoteLine.
+  El orden AllowanceCharge/TaxTotal y FreeOfChargeIndicator respetan las plantillas originales.
+#}
+{% macro document_line(tag, quantity_tag, line, index, currency, allowance_first=true, free_indicator=true) %}
+<cac:{{ tag }}>
+    <cbc:ID>{{ index }}</cbc:ID>
+    {% for note in line.notes %}
+    <cbc:Note>{{ note }}</cbc:Note>
+    {% endfor %}
+    <cbc:{{ quantity_tag }} unitCode="{{ line.unit_measure.code }}">{{ line.invoiced_quantity | nf(6) }}</cbc:{{ quantity_tag }}>
+    <cbc:LineExtensionAmount currencyID="{{ currency }}">{{ line.line_extension_amount | nf(2) }}</cbc:LineExtensionAmount>
+    {% if free_indicator %}
+    <cbc:FreeOfChargeIndicator>{{ line.free_of_charge_indicator }}</cbc:FreeOfChargeIndicator>
+    {% endif %}
+    {% if line.free_of_charge_indicator == "true" %}
+    <cac:PricingReference>
+        <cac:AlternativeConditionPrice>
+            <cbc:PriceAmount currencyID="{{ currency }}">{{ line.price_amount | nf(2) }}</cbc:PriceAmount>
+            <cbc:PriceTypeCode>{{ line.reference_price.code }}</cbc:PriceTypeCode>
+        </cac:AlternativeConditionPrice>
+    </cac:PricingReference>
+    {% endif %}
+    {% if allowance_first %}
+    {{ allowance_charges(line.allowance_charges, currency) }}
+    {{ tax_totals(line.tax_totals, currency) }}
+    {% else %}
+    {{ tax_totals(line.tax_totals, currency) }}
+    {{ allowance_charges(line.allowance_charges, currency) }}
+    {% endif %}
+    <cac:Item>
+        <cbc:Description>{{ line.description }}</cbc:Description>
+        <cac:StandardItemIdentification>
+            {# Tabla 13.3.5: schemeName según el estándar; con 999 no se usa schemeAgencyID #}
+            <cbc:ID schemeID="{{ line.type_item_identification.code }}" schemeName="{{ line.type_item_identification.name }}"{% if line.type_item_identification.code_agency %} schemeAgencyID="{{ line.type_item_identification.code_agency }}"{% endif %}>{{ line.code }}</cbc:ID>
+        </cac:StandardItemIdentification>
+    </cac:Item>
+    <cac:Price>
+        <cbc:PriceAmount currencyID="{{ currency }}">{{ (0 if line.free_of_charge_indicator == "true" else line.price_amount) | nf(2) }}</cbc:PriceAmount>
+        <cbc:BaseQuantity unitCode="{{ line.unit_measure.code }}">{{ line.base_quantity | nf(6) }}</cbc:BaseQuantity>
+    </cac:Price>
+</cac:{{ tag }}>
+{% endmacro %}

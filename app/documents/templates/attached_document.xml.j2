@@ -1,0 +1,70 @@
+{# Contenedor electrónico AttachedDocument (Anexo técnico 1.9, numeral 6.4). #}
+{% macro party(node, p) %}
+<cac:{{ node }}>
+    <cac:PartyTaxScheme>
+        <cbc:RegistrationName>{{ p.registration_name }}</cbc:RegistrationName>
+        <cbc:CompanyID schemeAgencyID="195"{% if p.scheme_id %} schemeID="{{ p.scheme_id }}"{% endif %} schemeName="{{ p.scheme_name }}">{{ p.company_id }}</cbc:CompanyID>
+        <cbc:TaxLevelCode>{{ p.tax_level_code }}</cbc:TaxLevelCode>
+        <cac:TaxScheme>
+            <cbc:ID>{{ p.tax_scheme_id }}</cbc:ID>
+            <cbc:Name>{{ p.tax_scheme_name }}</cbc:Name>
+        </cac:TaxScheme>
+    </cac:PartyTaxScheme>
+</cac:{{ node }}>
+{% endmacro %}
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<AttachedDocument
+    xmlns="urn:oasis:names:specification:ubl:schema:xsd:AttachedDocument-2"
+    xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+    xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+    xmlns:ccts="urn:un:unece:uncefact:data:specification:CoreComponentTypeSchemaModule:2"
+    xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+    xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2"
+    xmlns:xades="http://uri.etsi.org/01903/v1.3.2#"
+    xmlns:xades141="http://uri.etsi.org/01903/v1.4.1#">
+    <ext:UBLExtensions>
+        <ext:UBLExtension>
+            <ext:ExtensionContent/>
+        </ext:UBLExtension>
+    </ext:UBLExtensions>
+    <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+    <cbc:CustomizationID>Documentos adjuntos</cbc:CustomizationID>
+    <cbc:ProfileID>Factura Electrónica de Venta</cbc:ProfileID>
+    <cbc:ProfileExecutionID>{{ environment }}</cbc:ProfileExecutionID>
+    <cbc:ID>{{ id }}</cbc:ID>
+    <cbc:IssueDate>{{ issue_date }}</cbc:IssueDate>
+    <cbc:IssueTime>{{ issue_time }}</cbc:IssueTime>
+    <cbc:DocumentType>Contenedor de Factura Electrónica</cbc:DocumentType>
+    <cbc:ParentDocumentID>{{ document.number }}</cbc:ParentDocumentID>
+    {{ party("SenderParty", sender) }}
+    {{ party("ReceiverParty", receiver) }}
+    <cac:Attachment>
+        <cac:ExternalReference>
+            <cbc:MimeCode>text/xml</cbc:MimeCode>
+            <cbc:EncodingCode>UTF-8</cbc:EncodingCode>
+            <cbc:Description>{{ document_cdata }}</cbc:Description>
+        </cac:ExternalReference>
+    </cac:Attachment>
+    <cac:ParentDocumentLineReference>
+        <cbc:LineID>1</cbc:LineID>
+        <cac:DocumentReference>
+            <cbc:ID>{{ document.number }}</cbc:ID>
+            <cbc:UUID schemeName="{{ document.scheme_name }}">{{ document.uuid }}</cbc:UUID>
+            <cbc:IssueDate>{{ response.issue_date }}</cbc:IssueDate>
+            <cbc:DocumentType>ApplicationResponse</cbc:DocumentType>
+            <cac:Attachment>
+                <cac:ExternalReference>
+                    <cbc:MimeCode>text/xml</cbc:MimeCode>
+                    <cbc:EncodingCode>UTF-8</cbc:EncodingCode>
+                    <cbc:Description>{{ response_cdata }}</cbc:Description>
+                </cac:ExternalReference>
+            </cac:Attachment>
+            <cac:ResultOfVerification>
+                <cbc:ValidatorID>Unidad Especial Dirección de Impuestos y Aduanas Nacionales</cbc:ValidatorID>
+                <cbc:ValidationResultCode>{{ response.code }}</cbc:ValidationResultCode>
+                <cbc:ValidationDate>{{ response.issue_date }}</cbc:ValidationDate>
+                <cbc:ValidationTime>{{ response.issue_time }}</cbc:ValidationTime>
+            </cac:ResultOfVerification>
+        </cac:DocumentReference>
+    </cac:ParentDocumentLineReference>
+</AttachedDocument>
