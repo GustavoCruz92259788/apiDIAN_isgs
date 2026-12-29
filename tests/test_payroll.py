@@ -377,3 +377,14 @@ def test_attached_document_not_available_and_account_redacted(client, headers):
     with SessionLocal() as db:
         logs = [log.payload for log in db.scalars(select(models.Log)) if log.payload["uri"] == "/ubl2.1/payroll"]
     assert logs and all(log["body"]["payment"]["account_number"] == "***" for log in logs)
+
+
+def test_software_pin_is_not_logged(client, headers):
+    for route in ("software", "payroll-software"):
+        r = client.put(f"/ubl2.1/config/{route}", headers=headers, json={
+            "id": SOFTWARE_ID, "pin": PIN, "url": "https://vpfe-hab.dian.gov.co/WcfDianCustomerServices.svc"})
+        assert r.status_code == 200, r.text
+        with SessionLocal() as db:
+            logs = [log.payload for log in db.scalars(select(models.Log)) if log.payload["uri"].endswith(f"/config/{route}")]
+        assert logs and all(log["body"]["pin"] == "***" for log in logs)
+        assert logs[-1]["body"]["id"] == SOFTWARE_ID

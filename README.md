@@ -333,7 +333,7 @@ Además de lo del anexo 1.9, cambios intencionales:
 - `ZipBase64Bytes` se conserva igual que en el PHP: el ZIP viene **codificado dos veces** en base64.
 - Las líneas de notas crédito/débito se numeran 1, 2, 3… (el PHP ponía `1` en todas).
 - La verificación TLS hacia la DIAN está activa (`DIAN_VERIFY_SSL`); el PHP la desactivaba.
-- El log de peticiones (tabla `logs`) oculta los campos `certificate` y `password`.
+- El log de peticiones (tabla `logs`) oculta los campos `certificate`, `password`, `pin`, `logo` y `account_number`.
 - La respuesta de configuración de certificado ya no devuelve la contraseña.
 - El consecutivo de nombres de archivo se bloquea con `SELECT ... FOR UPDATE` (PostgreSQL) para envíos concurrentes.
 

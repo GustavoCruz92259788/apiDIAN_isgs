@@ -20,7 +20,7 @@ from app.mail import MailError
 from app.routers import configuration, documents, payroll, status
 
 logger = logging.getLogger("apidian")
-REDACTED_FIELDS = {"certificate", "password", "logo", "account_number"}
+REDACTED_FIELDS = {"certificate", "password", "pin", "logo", "account_number"}
 
 
 @asynccontextmanager
