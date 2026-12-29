@@ -20,6 +20,7 @@ from app.database import SessionLocal
 from app.dian import soap
 from app.dian.codes import CREDIT_NOTE_CONCEPTS, DEBIT_NOTE_CONCEPTS, PROFILE_ID, QR_URL, STS_NAMESPACE
 from app.dian.xades import XadesSigner
+from app.logs import redact_existing
 from app.main import app
 from tests.conftest import P12_PASSWORD
 
@@ -506,6 +507,20 @@ def test_logs_redact_secrets(client, token):
     resolutions = [log.payload["body"] for log in logs if log.payload["uri"] == "/ubl2.1/config/resolution"]
     keys = [body["technical_key"] for body in resolutions if "technical_key" in body]
     assert keys and set(keys) == {"***"}
+
+
+def test_redact_existing_logs(client):
+    old = {"uri": "/ubl2.1/config/software", "body": {"id": "abc", "pin": "12345", "list": [{"technical_key": "k", "n": 1}]}}
+    with SessionLocal() as db:
+        log = models.Log(payload=old)
+        db.add(log)
+        db.commit()
+        log_id = log.id
+        assert redact_existing(db) == 1
+    with SessionLocal() as db:
+        assert db.get(models.Log, log_id).payload == {
+            "uri": "/ubl2.1/config/software", "body": {"id": "abc", "pin": "***", "list": [{"technical_key": "***", "n": 1}]}}
+        assert redact_existing(db) == 0
 
 
 # --------------------------------------------------------------------------- AttachedDocument

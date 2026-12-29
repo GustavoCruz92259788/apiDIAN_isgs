@@ -16,11 +16,11 @@ from app.dian.certificate import CertificateError
 from app.dian.soap import DianClientError
 from app.dian.xades import SignError
 from app.documents.builder import UnprocessableError
+from app.logs import redact
 from app.mail import MailError
 from app.routers import configuration, documents, payroll, status
 
 logger = logging.getLogger("apidian")
-REDACTED_FIELDS = {"certificate", "password", "pin", "technical_key", "logo", "account_number"}
 
 
 @asynccontextmanager
@@ -84,14 +84,6 @@ async def dian_handler(_: Request, exc: DianClientError):
 # --------------------------------------------------------------------------- log de peticiones (ApiLog)
 
 
-def _redact(value):
-    if isinstance(value, dict):
-        return {k: ("***" if k in REDACTED_FIELDS else _redact(v)) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_redact(v) for v in value]
-    return value
-
-
 @app.middleware("http")
 async def api_log(request: Request, call_next):
     if request.url.path.startswith("/ubl2.1"):
@@ -107,7 +99,7 @@ async def api_log(request: Request, call_next):
                 user = user_for_token(db, token)
                 db.add(models.Log(
                     user_id=user.id if user else None,
-                    payload=jsonable_encoder({"body": _redact(body), "uri": str(request.url.path)}),
+                    payload=jsonable_encoder({"body": redact(body), "uri": str(request.url.path)}),
                 ))
                 db.commit()
         except SQLAlchemyError:

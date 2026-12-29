@@ -7,7 +7,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="apidian-tests-"))
-os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
+# TEST_DATABASE_URL permite correrlas sobre un PostgreSQL vacío y desechable: crean y modifican datos.
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["STORAGE_PATH"] = str(_TMP / "storage")
 
 import pytest  # noqa: E402

@@ -34,6 +34,7 @@ app/
   config.py             variables de entorno (.env)
   database.py, models.py  SQLAlchemy 2 (PostgreSQL)
   seed.py               crea tablas y carga catálogos:  python -m app.seed
+  logs.py               oculta datos sensibles del registro de peticiones:  python -m app.logs
   schemas.py            validación de entrada (equivalente a los FormRequest)
   auth.py               token Bearer (se guarda el sha256 del token)
   dian/
@@ -94,7 +95,8 @@ docker compose up --build
 .venv/Scripts/python -m pytest -q
 ```
 
-Las pruebas usan SQLite temporal y un certificado autofirmado. Simulan la DIAN y verifican:
+Las pruebas usan SQLite temporal y un certificado autofirmado. Para correrlas en PostgreSQL, defina `TEST_DATABASE_URL`
+con una base vacía y desechable. Simulan la DIAN y verifican:
 
 - el XML de factura, nota crédito (con y sin referencia) y nota débito contra los **XSD oficiales** de la DIAN
   (`tests/xsd`);
@@ -334,7 +336,7 @@ Además de lo del anexo 1.9, cambios intencionales:
 - Las líneas de notas crédito/débito se numeran 1, 2, 3… (el PHP ponía `1` en todas).
 - La verificación TLS hacia la DIAN está activa (`DIAN_VERIFY_SSL`); el PHP la desactivaba.
 - El log de peticiones (tabla `logs`) oculta los campos `certificate`, `password`, `pin`, `technical_key`, `logo` y
-  `account_number`.
+  `account_number`. Para ocultarlos también en registros guardados por una versión anterior: `python -m app.logs`.
 - La respuesta de configuración de certificado ya no devuelve la contraseña.
 - El consecutivo de nombres de archivo se bloquea con `SELECT ... FOR UPDATE` (PostgreSQL) para envíos concurrentes.
 
