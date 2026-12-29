@@ -503,6 +503,9 @@ def test_logs_redact_secrets(client, token):
         logs = db.scalars(select(models.Log)).all()
     cert_logs = [log for log in logs if log.payload["uri"] == "/ubl2.1/config/certificate"]
     assert cert_logs and cert_logs[0].payload["body"] == {"certificate": "***", "password": "***"}
+    resolutions = [log.payload["body"] for log in logs if log.payload["uri"] == "/ubl2.1/config/resolution"]
+    keys = [body["technical_key"] for body in resolutions if "technical_key" in body]
+    assert keys and set(keys) == {"***"}
 
 
 # --------------------------------------------------------------------------- AttachedDocument
