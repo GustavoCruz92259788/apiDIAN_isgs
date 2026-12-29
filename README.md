@@ -53,6 +53,7 @@ app/
   payroll/              nómina electrónica: JSON, XML, CUNE, envío y PDF
   routers/              endpoints
 tests/                  pruebas de punta a punta con una DIAN simulada
+tools/simulador_dian.py  simulador local de la DIAN para nómina (solo desarrollo)
 ```
 
 ## Instalación
@@ -259,7 +260,21 @@ Si la base de datos ya existía, ejecute `python -m app.seed` para crear las tab
    (eliminar, solo la referencia), y en `predecessor` el número, el CUNE y la fecha del documento que se ajusta.
 5. PDF: `GET /ubl2.1/document/{cune}/pdf`.
 
-Particularidades del JSON:
+### Simulador local de la DIAN
+
+Para desarrollar sin certificado válido ni habilitación, `tools/simulador_dian.py` responde como el web service de la
+DIAN para nómina. Se inicia en otra terminal, junto al API:
+
+```bash
+.venv/Scripts/uvicorn tools.simulador_dian:app --port 9000
+```
+
+Se activa por empresa con `PUT /ubl2.1/config/payroll-software`, enviando además
+`"url": "http://localhost:9000/WcfDianCustomerServices.svc"`. **Para volver a la DIAN, envíe la misma petición sin
+`url`.** Comprueba el XSD, la firma y los envíos repetidos, y rechaza lo que lleve la nota `SIMULAR RECHAZO`; no
+reproduce las demás reglas de la DIAN. Sus respuestas llevan la marca `[SIMULADOR]`.
+
+### Particularidades del JSON
 
 - **Numeración:** la define el empleador con `prefix` y `consecutive`; no necesita resolución de la DIAN.
 - **Campos desconocidos:** se rechazan con 422, para que un concepto mal escrito no se omita en silencio.
