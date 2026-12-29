@@ -62,15 +62,15 @@
   },
   "deductions": {
     "eps_percentage": "4.00",
-    "eps_deduction": "97000.00",
+    "eps_deduction": "98000.00",
     "pension_percentage": "4.00",
-    "pension_deduction": "97000.00",
+    "pension_deduction": "98000.00",
     "orders": [
       {
         "description": "Libranza cooperativa",
         "deduction": "150000.00"
       }
     ],
-    "deductions_total": "344000.00"
+    "deductions_total": "346000.00"
   }
 }
