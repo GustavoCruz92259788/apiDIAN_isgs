@@ -1,0 +1,76 @@
+{
+  "type_document_id": 10,
+  "type_note": 1,
+  "predecessor": {
+    "predecessor_number": "NE1",
+    "predecessor_cune": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "predecessor_issue_date": "2026-11-30"
+  },
+  "prefix": "NA",
+  "consecutive": 1,
+  "payroll_period_id": 5,
+  "notes": [
+    "Corrige las horas extra de noviembre"
+  ],
+  "period": {
+    "admision_date": "2024-02-01",
+    "settlement_start_date": "2026-11-01",
+    "settlement_end_date": "2026-11-30"
+  },
+  "worker_code": "EMP-015",
+  "worker": {
+    "type_worker_id": 1,
+    "sub_type_worker_id": 1,
+    "type_document_identification_id": 3,
+    "identification_number": "1000000001",
+    "surname": "Pérez",
+    "second_surname": "Gómez",
+    "first_name": "Ana",
+    "middle_name": "María",
+    "municipality_id": 1006,
+    "address": "Calle 10 # 20-30",
+    "high_risk_pension": false,
+    "integral_salary": false,
+    "type_contract_id": 2,
+    "salary": "2400000.00"
+  },
+  "payment": {
+    "payment_method_id": 47,
+    "bank_name": "Banco de Prueba",
+    "account_type": "Ahorros",
+    "account_number": "000123456789"
+  },
+  "payment_dates": [
+    {
+      "payment_date": "2026-11-30"
+    }
+  ],
+  "accrued": {
+    "worked_days": 30,
+    "salary": "2400000.00",
+    "transportation_allowance": "200000.00",
+    "HEDs": [
+      {
+        "start_time": "2026-11-10T17:00:00",
+        "end_time": "2026-11-10T21:00:00",
+        "quantity": 4,
+        "percentage": "25.00",
+        "payment": "50000.00"
+      }
+    ],
+    "accrued_total": "2650000.00"
+  },
+  "deductions": {
+    "eps_percentage": "4.00",
+    "eps_deduction": "97000.00",
+    "pension_percentage": "4.00",
+    "pension_deduction": "97000.00",
+    "orders": [
+      {
+        "description": "Libranza cooperativa",
+        "deduction": "150000.00"
+      }
+    ],
+    "deductions_total": "344000.00"
+  }
+}

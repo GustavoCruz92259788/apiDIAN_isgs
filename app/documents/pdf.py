@@ -207,7 +207,7 @@ class DocumentView:
     issue_time: str
     environment: str
     currency: str
-    qr_text: str
+    qr_text: str  # URL de consulta en la DIAN
     supplier: Party
     customer: Party
     type_code: str | None = None
@@ -231,6 +231,7 @@ class DocumentView:
     taxes: list[TaxSummary] = field(default_factory=list)
     totals: dict = field(default_factory=dict)
     lines: list[Line] = field(default_factory=list)
+    qr_payload: str | None = None  # contenido del QR cuando no es solo la URL (nómina)
 
 
 def _text(node, path: str) -> str | None:
@@ -439,6 +440,9 @@ ACCENT = (31, 78, 121)
 
 
 class _DocumentPDF(FPDF):
+    titles = TITLES
+    representation = REPRESENTATION
+
     def __init__(self, view: DocumentView, validation: dict | None, logo: bytes | None = None):
         self.logo = logo
         self.logo_size = Image.open(io.BytesIO(logo)).size if logo else None
@@ -447,7 +451,7 @@ class _DocumentPDF(FPDF):
         self.validation = validation
         self.set_margins(10, 10, 10)
         self.set_auto_page_break(True, margin=FOOTER_HEIGHT_MM + QR_QUIET_ZONE_MM + 2)
-        self.set_title(latin1(f"{TITLES[view.kind]} {view.number}"))
+        self.set_title(latin1(f"{self.titles[view.kind]} {view.number}"))
         self.set_author(latin1(view.supplier.name))
         self.set_creator("API DIAN UBL 2.1")
 
@@ -465,7 +469,7 @@ class _DocumentPDF(FPDF):
             return
         self.set_font("helvetica", "B", 8)
         self.set_text_color(*GRAY)
-        self.txt(0, 5, f"{TITLES[self.view.kind]} No. {self.view.number} - {self.view.supplier.name} (continuación)",
+        self.txt(0, 5, f"{self.titles[self.view.kind]} No. {self.view.number} - {self.view.supplier.name} (continuación)",
                  align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         self.set_text_color(0, 0, 0)
         self.ln(1)
@@ -476,7 +480,7 @@ class _DocumentPDF(FPDF):
         top = self.h - FOOTER_HEIGHT_MM
         self.set_draw_color(*GRAY)
         self.line(10, top - QR_QUIET_ZONE_MM, self.w - 10, top - QR_QUIET_ZONE_MM)
-        self._draw_qr(v.qr_text, 10, top, QR_SIZE_MM)
+        self._draw_qr(v.qr_payload or v.qr_text, 10, top, QR_SIZE_MM)
 
         x = 10 + QR_SIZE_MM + QR_QUIET_ZONE_MM
         width = self.w - x - 10
@@ -487,7 +491,7 @@ class _DocumentPDF(FPDF):
         self.set_font("courier", "", 7)
         self.mtxt(width, 3.2, v.uuid, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         self.set_font("helvetica", "", 7)
-        lines = [REPRESENTATION[v.kind] + "."]
+        lines = [self.representation[v.kind] + "."]
         if v.signing_time:
             lines.append(f"Fecha y hora de firma: {v.signing_time.replace('T', ' ')}")
         if self.validation:
@@ -584,7 +588,7 @@ class _DocumentPDF(FPDF):
         self.set_fill_color(*ACCENT)
         self.set_text_color(255, 255, 255)
         self.set_font("helvetica", "B", 9.5)
-        self.txt(right_w, 7, TITLES[v.kind], align="C", fill=True, new_x=XPos.LEFT, new_y=YPos.NEXT)
+        self.txt(right_w, 7, self.titles[v.kind], align="C", fill=True, new_x=XPos.LEFT, new_y=YPos.NEXT)
         self.set_text_color(0, 0, 0)
         self.set_font("helvetica", "B", 12)
         self.txt(right_w, 7, f"No. {v.number}", align="C", border="LR", new_x=XPos.LEFT, new_y=YPos.NEXT)

@@ -23,6 +23,7 @@ from app.dian.xades import XadesSigner
 from app.documents.builder import _env, UnprocessableError, dian_client, find_value, load_certificate, next_file
 from app.documents.logo import load_logo
 from app.documents.pdf import catalog_names, render_pdf
+from app.payroll.codes import PAYROLL_TYPE_DOCUMENT_IDS
 
 ATTACHED_TYPE_DOCUMENT_ID = 8  # prefijo "ad" en el nombre de archivo (numeral 6.7)
 _PARSER = etree.XMLParser(resolve_entities=False, no_network=True, huge_tree=True)
@@ -110,6 +111,8 @@ def create_attached_document(
     application_response_b64: str | None = None,
     include_pdf: bool = True,
 ) -> dict:
+    if document.type_document_id in PAYROLL_TYPE_DOCUMENT_IDS:
+        raise UnprocessableError({"document": ["La nómina electrónica no se entrega en un AttachedDocument."]})
     company = user.company
     cert: CertificateBundle = load_certificate(company)
 

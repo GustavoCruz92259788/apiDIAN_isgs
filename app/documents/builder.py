@@ -229,10 +229,9 @@ def next_file_name(db: Session, company: models.Company, type_document_id: int, 
     return next_file(db, company, type_document_id, extension)[0]
 
 
-def next_file(db: Session, company: models.Company, type_document_id: int, extension: str) -> tuple[str, int]:
-    """Como next_file_name, pero devuelve también el consecutivo usado."""
+def next_send_consecutive(db: Session, company: models.Company, type_document_id: int) -> tuple[int, int]:
+    """Reserva el siguiente consecutivo anual de archivos de ese tipo. Devuelve (año de dos dígitos, consecutivo)."""
     year = int(datetime.now(COLOMBIA_TZ).strftime("%y"))
-    type_document = db.get(models.TypeDocument, type_document_id)
     send = db.scalars(
         select(models.Send)
         .where(models.Send.company_id == company.id, models.Send.type_document_id == type_document_id,
@@ -246,6 +245,13 @@ def next_file(db: Session, company: models.Company, type_document_id: int, exten
     consecutive = send.next_consecutive or 1
     send.next_consecutive = consecutive + 1
     db.flush()
+    return year, consecutive
+
+
+def next_file(db: Session, company: models.Company, type_document_id: int, extension: str) -> tuple[str, int]:
+    """Como next_file_name, pero devuelve también el consecutivo usado."""
+    type_document = db.get(models.TypeDocument, type_document_id)
+    year, consecutive = next_send_consecutive(db, company, type_document_id)
     name = f"{type_document.prefix}{company.identification_number.rjust(10, '0')}{PPP}{year:02d}{str(consecutive).rjust(8, '0')}{extension}"
     return name, consecutive
 

@@ -12,6 +12,8 @@ from app.documents.builder import CREDIT_NOTE, DEBIT_NOTE, INVOICE, process_docu
 from app.documents.logo import load_logo
 from app.documents.pdf import catalog_names, render_pdf
 from app.mail import send_document_email
+from app.payroll.codes import PAYROLL_TYPE_DOCUMENT_IDS
+from app.payroll.pdf import payroll_names, render_payroll_pdf
 from app.schemas import AttachedDocumentIn, CreditNoteIn, DebitNoteIn, InvoiceIn, SendEmailIn
 
 router = APIRouter(prefix="/ubl2.1", tags=["Documentos"])
@@ -75,7 +77,11 @@ def document_pdf(uuid: str, user: models.User = Depends(current_user), db: Sessi
         xml = document.xml_path.read_bytes()
     except OSError:
         raise HTTPException(status_code=404, detail=f"No se encontró el XML firmado {document.xml_file_name}.")
-    pdf = render_pdf(xml, catalog_names(db), logo=load_logo(user.company.id))
+    logo = load_logo(user.company.id)
+    if document.type_document_id in PAYROLL_TYPE_DOCUMENT_IDS:
+        pdf = render_payroll_pdf(xml, payroll_names(db, xml), logo)
+    else:
+        pdf = render_pdf(xml, catalog_names(db), logo=logo)
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'inline; filename="{document.number}.pdf"'})
 
@@ -87,7 +93,7 @@ def _issued_document(db: Session, user: models.User, uuid: str) -> models.Issued
         .order_by(models.IssuedDocument.id.desc())
     ).first()
     if document is None:
-        raise HTTPException(status_code=404, detail="No existe un documento de la empresa con ese CUFE/CUDE.")
+        raise HTTPException(status_code=404, detail="No existe un documento de la empresa con ese CUFE/CUDE/CUNE.")
     return document
 
 

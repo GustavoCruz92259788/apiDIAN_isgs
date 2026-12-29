@@ -118,6 +118,30 @@ class Language(CatalogMixin, Base):
     __tablename__ = "languages"
 
 
+class PayrollPeriod(CatalogMixin, Base):
+    """Nómina electrónica, tabla 5.5.1."""
+
+    __tablename__ = "payroll_periods"
+
+
+class TypeContract(CatalogMixin, Base):
+    """Nómina electrónica, tabla 5.5.2."""
+
+    __tablename__ = "type_contracts"
+
+
+class TypeWorker(CatalogMixin, Base):
+    """Nómina electrónica, tabla 5.5.3."""
+
+    __tablename__ = "type_workers"
+
+
+class SubTypeWorker(CatalogMixin, Base):
+    """Nómina electrónica, tabla 5.5.4."""
+
+    __tablename__ = "sub_type_workers"
+
+
 # --------------------------------------------------------------------------- entidades
 
 
@@ -159,6 +183,7 @@ class Company(TimestampMixin, Base):
 
     user: Mapped[User] = relationship(back_populates="company")
     software: Mapped["Software | None"] = relationship(uselist=False, cascade="all, delete-orphan")
+    payroll_software: Mapped["PayrollSoftware | None"] = relationship(uselist=False, cascade="all, delete-orphan")
     certificate: Mapped["Certificate | None"] = relationship(uselist=False, cascade="all, delete-orphan")
     resolutions: Mapped[list["Resolution"]] = relationship(cascade="all, delete-orphan")
 
@@ -198,6 +223,26 @@ class Software(TimestampMixin, Base):
 
     def to_dict(self) -> dict:
         return {"id": self.id, "identifier": self.identifier, "pin": self.pin, "url": self.url,
+                "created_at": self.created_at, "updated_at": self.updated_at}
+
+
+class PayrollSoftware(TimestampMixin, Base):
+    """Software de nómina electrónica. La DIAN lo habilita aparte del de facturación, con su propio ambiente."""
+
+    __tablename__ = "payroll_software"
+
+    id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True)
+    company_id: Mapped[int] = mapped_column(ForeignKey("companies.id", ondelete="CASCADE"), unique=True)
+    identifier: Mapped[str] = mapped_column(String(255))
+    pin: Mapped[str] = mapped_column(String(255))
+    url: Mapped[str] = mapped_column(String(255))
+    type_environment_id: Mapped[int] = mapped_column(ForeignKey("type_environments.id"))
+
+    type_environment: Mapped[TypeEnvironment] = relationship()
+
+    def to_dict(self) -> dict:
+        return {"id": self.id, "identifier": self.identifier, "pin": self.pin, "url": self.url,
+                "type_environment_id": self.type_environment_id,
                 "created_at": self.created_at, "updated_at": self.updated_at}
 
 
@@ -259,7 +304,7 @@ class Send(TimestampMixin, Base):
 
 
 class IssuedDocument(TimestampMixin, Base):
-    """Documento electrónico generado y enviado (factura, nota crédito o débito)."""
+    """Documento electrónico generado y enviado (factura, notas, nómina y ajustes de nómina)."""
 
     __tablename__ = "documents"
 
@@ -267,7 +312,7 @@ class IssuedDocument(TimestampMixin, Base):
     company_id: Mapped[int] = mapped_column(ForeignKey("companies.id", ondelete="CASCADE"), index=True)
     type_document_id: Mapped[int] = mapped_column(ForeignKey("type_documents.id"))
     number: Mapped[str] = mapped_column(String(50))  # prefijo + número (cbc:ID)
-    uuid: Mapped[str] = mapped_column(String(96), index=True)  # CUFE o CUDE
+    uuid: Mapped[str] = mapped_column(String(96), index=True)  # CUFE, CUDE o CUNE
     issue_date: Mapped[str] = mapped_column(String(10))
     xml_file_name: Mapped[str] = mapped_column(String(100))
     zip_file_name: Mapped[str] = mapped_column(String(100))

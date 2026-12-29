@@ -22,6 +22,8 @@ Incluye:
 - Registro de los documentos enviados (tabla `documents`: número, CUFE/CUDE, archivos y `ZipKey` de la DIAN).
 - Representación gráfica en PDF con el código QR en todas las páginas (numeral 11.1.7).
 - Envío por correo al adquiriente del ZIP con el AttachedDocument y el PDF (numeral 9.1), por SMTP.
+- Nómina electrónica: nómina individual y notas de ajuste, con su CUNE, envío síncrono y PDF. Ver
+  [Nómina electrónica](#nómina-electrónica).
 - Catálogos DIAN (municipios, unidades, impuestos, etc.) en `app/data/catalogs`.
 
 ## Estructura
@@ -47,6 +49,7 @@ app/
     logo.py             validación y almacenamiento del logo
   mail.py               envío del ZIP al adquiriente por SMTP
     templates/          plantillas Jinja2 del XML (port de las plantillas Blade)
+  payroll/              nómina electrónica: JSON, XML, CUNE, envío y PDF
   routers/              endpoints
 tests/                  pruebas de punta a punta con una DIAN simulada
 ```
@@ -235,6 +238,42 @@ Los cuerpos JSON parten de los del proyecto PHP (`customer`, `payment_form`, `al
 `legal_monetary_totals` / `requested_monetary_totals`, `invoice_lines` / `credit_note_lines` / `debit_note_lines`,
 `billing_reference`), con los cambios del anexo 1.9 descritos abajo. Ver ejemplos en `tests/test_flow.py`.
 
+## Nómina electrónica
+
+Sigue el anexo técnico 1.0 del Documento Soporte de Pago de Nómina Electrónica (Resolución 000013 de 2021, compilado
+como anexo T.5.4 de la Resolución 000227 de 2025). El API recibe la nómina **ya liquidada**: no calcula salarios,
+aportes ni retenciones. El código está en `app/payroll/` y hay ejemplos de JSON en `ejemplos/nomina/`.
+
+Si la base de datos ya existía, ejecute `python -m app.seed` para crear las tablas y los catálogos nuevos.
+
+1. `PUT /ubl2.1/config/payroll-software` → `{"id": "...", "pin": "12345", "type_environment_id": 2}`. La DIAN habilita
+   la nómina aparte de la factura, así que tiene su propio software y ambiente (1 producción, 2 pruebas). Usa el mismo
+   certificado de la empresa.
+2. Set de pruebas: `POST /ubl2.1/payroll/{testSetId}` y `POST /ubl2.1/payroll-adjust-note/{testSetId}`. El resultado se
+   consulta con `POST /ubl2.1/status/zip/{ZipKey}`.
+3. Producción: `PUT /ubl2.1/config/payroll-software` con `type_environment_id = 1`, y luego `POST /ubl2.1/payroll`. La
+   DIAN valida en la misma llamada: `is_valid` dice si aceptó el documento y `ResponseDian` trae los rechazos.
+4. Corregir o anular: `POST /ubl2.1/payroll-adjust-note` con `type_note` 1 (reemplazar, lleva la nómina completa) o 2
+   (eliminar, solo la referencia), y en `predecessor` el número, el CUNE y la fecha del documento que se ajusta.
+5. PDF: `GET /ubl2.1/document/{cune}/pdf`.
+
+Particularidades del JSON:
+
+- **Numeración:** la define el empleador con `prefix` y `consecutive`; no necesita resolución de la DIAN.
+- **Campos desconocidos:** se rechazan con 422, para que un concepto mal escrito no se omita en silencio.
+- **Totales:** `accrued_total` y `deductions_total` deben coincidir con la suma de los conceptos (tolerancia de 2 pesos).
+- **Recargos** (`HEDs`, `HENs`, `HRNs`, `HEDDFs`, `HRDDFs`, `HENDFs`, `HRNDFs`): `percentage` es el porcentaje, no un
+  código. Si no se envía, se usa el de la tabla 5.5.5 del anexo. Esa tabla no recoge los recargos dominicales de la Ley
+  2466 de 2025: se puede enviar otro porcentaje, pero falta confirmar en habilitación que la DIAN lo acepte.
+- **`worked_time`:** es opcional; se calcula desde el ingreso con años de 360 días y meses de 30.
+- **Salud y pensión:** son obligatorias, en `0.00` si no aplican (pensionados, aprendices).
+- **Documento del trabajador:** solo dígitos (lo exige el XSD), y de los tipos de la tabla 5.2.1, que no incluye el PPT.
+- **Segundo apellido:** si el trabajador no tiene, el atributo va vacío.
+- **Valores negativos:** la DIAN no los admite, así que las deducciones no pueden superar los devengados.
+
+El hash que el anexo imprime como ejemplo de CUNE (numeral 8.1.1.3) no corresponde a sus propios datos. La fórmula se
+comprobó con el vector de prueba de [facho](https://github.com/bit4bit/facho), que parte de los mismos valores.
+
 ## Anexo técnico 1.9
 
 ### Cambios en el XML respecto al proyecto PHP (anexo de 2019)
@@ -300,6 +339,7 @@ Además de lo del anexo 1.9, cambios intencionales:
 
 ## Pendientes antes de producción
 
+- La nómina electrónica se validó contra los XSD oficiales y con la DIAN simulada; falta el set de pruebas real.
 - **Probar en habilitación.** El XML valida contra los XSD oficiales, pero las reglas de negocio de la DIAN
   (schematron XSLT 3 de la caja de herramientas) no se ejecutan en las pruebas: el set de pruebas de habilitación
   es la validación definitiva.

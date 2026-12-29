@@ -17,10 +17,10 @@ from app.dian.soap import DianClientError
 from app.dian.xades import SignError
 from app.documents.builder import UnprocessableError
 from app.mail import MailError
-from app.routers import configuration, documents, status
+from app.routers import configuration, documents, payroll, status
 
 logger = logging.getLogger("apidian")
-REDACTED_FIELDS = {"certificate", "password", "logo"}
+REDACTED_FIELDS = {"certificate", "password", "logo", "account_number"}
 
 
 @asynccontextmanager
@@ -37,6 +37,7 @@ app = FastAPI(
 )
 app.include_router(configuration.router)
 app.include_router(documents.router)
+app.include_router(payroll.router)
 app.include_router(status.router)
 
 

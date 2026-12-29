@@ -36,6 +36,10 @@ CATALOGS: dict[str, tuple[type, list[str]]] = {
     "type_operations": (models.TypeOperation, ["id", "name", "code"]),
     "type_environments": (models.TypeEnvironment, ["id", "name", "code"]),
     "languages": (models.Language, ["id", "name", "code"]),
+    "payroll_periods": (models.PayrollPeriod, ["id", "name", "code"]),
+    "type_contracts": (models.TypeContract, ["id", "name", "code"]),
+    "type_workers": (models.TypeWorker, ["id", "name", "code"]),
+    "sub_type_workers": (models.SubTypeWorker, ["id", "name", "code"]),
 }
 
 

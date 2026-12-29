@@ -15,6 +15,8 @@ from app.database import get_db
 from app.dian.certificate import CertificateBundle, CertificateError
 from app.documents.builder import Catalog, UnprocessableError
 from app.documents.logo import LogoError, delete_logo, save_logo
+from app.payroll.codes import DIAN_URLS
+from app.payroll.schemas import PayrollSoftwareIn
 from app.schemas import (
     CertificateIn,
     ConfigurationIn,
@@ -92,6 +94,20 @@ def store_software(data: SoftwareIn, user: models.User = Depends(current_user), 
     )
     db.commit()
     return {"message": "Software creado con éxito", "software": company.software.to_dict()}
+
+
+@router.put("/payroll-software", summary="Configurar software DIAN de nómina electrónica")
+def store_payroll_software(data: PayrollSoftwareIn, user: models.User = Depends(current_user),
+                           db: Session = Depends(get_db)):
+    software = user.company.payroll_software
+    if software is None:
+        software = user.company.payroll_software = models.PayrollSoftware()
+    software.identifier = data.id
+    software.pin = data.pin
+    software.type_environment_id = data.type_environment_id
+    software.url = data.url or DIAN_URLS[str(data.type_environment_id)]
+    db.commit()
+    return {"message": "Software de nómina configurado con éxito", "payroll_software": software.to_dict()}
 
 
 @router.put("/certificate", summary="Cargar certificado digital (.p12 en base64)")

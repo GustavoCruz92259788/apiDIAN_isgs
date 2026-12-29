@@ -1,0 +1,14 @@
+{
+  "type_document_id": 10,
+  "type_note": 2,
+  "predecessor": {
+    "predecessor_number": "NE1",
+    "predecessor_cune": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "predecessor_issue_date": "2026-11-30"
+  },
+  "prefix": "NA",
+  "consecutive": 2,
+  "notes": [
+    "Se elimina la nómina NE1, transmitida por error"
+  ]
+}

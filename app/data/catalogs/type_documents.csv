@@ -6,3 +6,5 @@
 6	ZIP			z
 7	Factura electrónica de Venta - tipo 04	04	CUFE-SHA384	fv
 8	Contenedor electrónico (AttachedDocument)			ad
+9	Nómina Individual	102	CUNE-SHA384	nie
+10	Nota de Ajuste de Nómina Individual	103	CUNE-SHA384	niae

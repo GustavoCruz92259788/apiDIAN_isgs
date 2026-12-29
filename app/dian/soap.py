@@ -186,6 +186,10 @@ class DianClient:
     def send_test_set_async(self, file_name: str, content_file: str, test_set_id: str) -> dict:
         return self._call("SendTestSetAsync", fileName=file_name, contentFile=content_file, testSetId=test_set_id)
 
+    def send_nomina_sync(self, content_file: str) -> dict:
+        """Nómina electrónica: la respuesta trae de una vez el resultado de la validación."""
+        return self._call("SendNominaSync", contentFile=content_file)
+
     def get_status(self, track_id: str) -> dict:
         return self._call("GetStatus", trackId=track_id)
 
